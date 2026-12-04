@@ -48,6 +48,8 @@ export const budgeted = <A extends object>(answer: A, budget: number): A => {
   if (!s || typeof s.stdout !== 'string' || typeof s.stderr !== 'string') return answer
   const share = shares(s.stdout.length, s.stderr.length, budget)
   if (s.stdout.length <= share.stdout && s.stderr.length <= share.stderr) return answer
+  const stdoutOmitted = s.stdout.length <= share.stdout ? 0 : s.stdout.length
+  const stderrOmitted = s.stderr.length <= share.stderr ? 0 : s.stderr.length
   return {
     ...answer,
     content: [{ type: 'text', text: s.stdout.slice(0, 200) }],
@@ -55,6 +57,9 @@ export const budgeted = <A extends object>(answer: A, budget: number): A => {
       ...s,
       stdout: s.stdout.length <= share.stdout ? s.stdout : null,
       stderr: s.stderr.length <= share.stderr ? s.stderr : null,
+      stdout_omitted: stdoutOmitted,
+      stderr_omitted: stderrOmitted,
+      omitted_chars: stdoutOmitted + stderrOmitted,
       output_complete: s.output_complete ?? true,
     },
   } as A
